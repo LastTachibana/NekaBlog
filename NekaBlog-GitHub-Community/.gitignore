@@ -1,0 +1,7 @@
+/app/config.php
+/assets/uploads/*
+!/assets/uploads/.htaccess
+/error_log
+*.log
+*.sql
+*.zip

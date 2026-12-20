@@ -1,0 +1,8 @@
+Options -Indexes
+<FilesMatch "^(README\.md|kurulum\.txt|\.env)$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^app/ - [F,L]
+</IfModule>

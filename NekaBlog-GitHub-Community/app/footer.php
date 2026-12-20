@@ -1,0 +1,9 @@
+<?php
+$socials=['Instagram'=>setting($pdo,'social_instagram',''),'YouTube'=>setting($pdo,'social_youtube',''),'X'=>setting($pdo,'social_x','')];
+$socials=array_filter($socials,static fn($url)=>filter_var($url,FILTER_VALIDATE_URL)&&stripos($url,'https://')===0);
+?><footer class="site-footer"><div class="footer-grid">
+<section class="footer-about"><a class="footer-brand" href="index.php"><span class="footer-logo">N</span><?=e($siteName)?></a><p><?=e(setting($pdo,'site_description','Fikirlerin buluştuğu yer.'))?></p></section>
+<section class="footer-column"><h2>Keşfet</h2><a href="index.php">Ana sayfa</a><a href="create.php"><?= $currentUser?'Yazı yaz':'Giriş yap' ?></a><a href="<?= $currentUser?'profile.php?id='.(int)$currentUser['id']:'login.php' ?>">Profil</a><a href="messages.php">Mesajlar</a></section>
+<section class="footer-column"><h2>Sosyal medya</h2><?php if($socials):foreach($socials as $name=>$url):?><a class="social-link" href="<?=e($url)?>" target="_blank" rel="noopener noreferrer"><span><?=e($name==='Instagram'?'◎':($name==='YouTube'?'▶':'𝕏'))?></span><?=e($name)?></a><?php endforeach;else:?><span class="footer-muted">Sosyal hesaplar yakında.</span><?php endif;?></section>
+<section class="footer-column footer-rules"><h2>Topluluk</h2><a href="rules.php">Topluluk kuralları</a><?php if($currentUser&&$currentUser['role']==='member'):?><a href="moderator.php">Moderatör başvurusu</a><?php endif;?><span class="footer-muted">Birbirimize karşı nazik olalım.</span></section></div>
+<div class="footer-bottom"><span>© <?=date('Y')?> <?=e($siteName)?> · Tüm hakları saklıdır.</span><a class="developer-credit" href="https://github.com/LastTachibana" target="_blank" rel="noopener noreferrer">Made with ❤️ by LastTachibana</a></div></footer><script src="assets/js/app.js" defer></script></body></html>

@@ -1,0 +1,49 @@
+NEKA BLOG — KURULUM / INSTALLATION
+==================================
+
+TÜRKÇE
+------
+Gereksinimler:
+- cPanel üzerinde PHP 7.4 veya üzeri (PHP 8.2 önerilir)
+- MySQL/MariaDB veritabanı, PDO MySQL, mbstring ve OpenSSL uzantıları
+- HTTPS/SSL kullanılması önerilir
+
+Kurulum:
+1. Bu klasördeki dosyaları cPanel > File Manager üzerinden sitenizin document root'una (genellikle public_html) yükleyin.
+2. cPanel > MySQL Database Wizard bölümünden veritabanı, veritabanı kullanıcısı oluşturun ve kullanıcıya tüm gerekli izinleri verin. cPanel çoğunlukla veritabanı/kullanıcı adının başına hesap önekini ekler; tam adları not edin.
+3. Tarayıcıdan https://alanadiniz.com/install.php adresine gidin.
+4. Site adı/açıklaması, istenen parola algoritması tercihi, MySQL sunucusu/veritabanı/kullanıcı/parolası ve yönetici hesabı bilgilerini girin.
+5. “Bağlantıyı test et” düğmesiyle veritabanını doğrulayın. Ardından kurulumu tamamlayın.
+6. Kurulum tamamlandıktan sonra install.php dosyasını silin veya erişimini kapatın. app/config.php dosyasının web üzerinden indirilemediğini doğrulayın.
+7. Yönetici olarak giriş yapıp Yönetim > Site ayarları bölümünde HTTPS site adresini, cPanel posta kutusu gönderici adresini kaydedin. SMTP Ayarları bölümünde cPanel “Connect Devices” sayfasındaki sunucu, port, SSL/TLS, kullanıcı adı ve posta kutusu parolasını kaydedip test e-postası gönderin.
+8. Yazı, profil ve site görselleri `assets/uploads` altında tutulur. Yüklemeler JPG/PNG/WEBP ve en fazla 3 MB olmalıdır; ilgili klasörün yazılabilir olduğundan emin olun.
+
+Notlar:
+- Parolalar güvenlik nedeniyle SHA-256 yerine PHP'nin password_hash() API'siyle saklanır.
+- Site kökünde yazma izni yalnızca kurulum sırasında app klasörüne gerekebilir. Kurulumdan sonra izinleri mümkün olan en kısıtlı hale getirin.
+- Bu GitHub Community Edition mağaza, kredi, sepet veya ödeme sistemi içermez.
+- E-posta doğrulaması ve parola yenileme SMTP üzerinden gönderilir. SMTP parolası veritabanında AES-256-GCM ile şifreli tutulur. cPanel'de alan adınıza ait posta kutusu oluşturup Yönetim > SMTP Ayarları bölümüne bağlayın.
+- Yedekleme için cPanel yedekleme aracıyla hem dosyaları hem MySQL veritabanını düzenli olarak yedekleyin.
+
+ENGLISH
+-------
+Requirements:
+- PHP 7.4+ on cPanel (PHP 8.2 recommended)
+- MySQL/MariaDB database, PDO MySQL, mbstring and OpenSSL extensions
+- HTTPS/SSL is recommended
+
+Installation:
+1. Upload all files in this folder using cPanel > File Manager to your document root (usually public_html).
+2. Create a database and database user in cPanel > MySQL Database Wizard, and grant the user the required privileges. cPanel often prefixes database/user names; use their full names.
+3. Open https://your-domain.example/install.php in a browser.
+4. Enter the site name/description, requested password-algorithm preference, MySQL host/database/user/password, and administrator account details.
+5. Use “Test connection” to validate the database, then complete the installation.
+6. After installation, delete or restrict install.php. Verify that app/config.php cannot be downloaded over the web.
+7. Sign in as the administrator. In Admin > Site settings, configure the HTTPS site URL, cPanel sender mailbox. Under SMTP Settings, enter the server, port, SSL/TLS mode, mailbox username and password from cPanel “Connect Devices”, then send a test email.
+8. Post, profile and site images are stored under `assets/uploads`. Uploads must be JPG/PNG/WEBP and at most 3 MB; make sure the folder is writable.
+
+Notes:
+- Passwords are stored with PHP password_hash(), not raw SHA-256, because SHA-256 is unsuitable for password storage.
+- Restrict file permissions after installation. Back up both files and the MySQL database regularly using cPanel.
+- This GitHub Community Edition does not include a store, credit balance, cart, or payment system.
+- Verification and password-reset emails use SMTP. SMTP passwords are encrypted at rest with AES-256-GCM. Create a domain mailbox in cPanel and configure its “Connect Devices” SMTP details in Admin.
