@@ -3,6 +3,11 @@
 **Geliştirici:** LastTachibana  
 **GitHub paketi:** Community Edition
 
+## Önemli Uyarı
+- Bu proje yapay zeka ile yapılmıştır.
+- Hata/Bug bulursanız bildirmekten çekinmeyin.
+- Kullanırken yapay zeka ile yapıldığının bilincinde olun.
+
 ## Gereksinimler
 - PHP 8.2 önerilir; PHP 7.4+ taban uyumluluğu
 - MySQL/MariaDB
