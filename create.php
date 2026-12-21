@@ -28,7 +28,7 @@ require __DIR__ . '/app/header.php';
 <?php if ($error): ?><div class="notice error"><?= e($error) ?></div><?php endif; ?>
 <form method="post" enctype="multipart/form-data"><?= csrf_field() ?>
   <div class="field"><label>Başlık</label><input name="title" maxlength="180" required value="<?= e($_POST['title'] ?? '') ?>"></div>
-  <div class="field"><label>Kategori</label><select name="category"><?php foreach (['Teknoloji','Yazılım','Moda','Edebiyat','Kitap','Anime','Manga','Matematik','Günlük yaşam','Siyaset','Okul','Arabalar','Ekonomi','Genel'] as $category): ?><option <?= ($_POST['category'] ?? 'Genel') === $category ? 'selected' : '' ?>><?= e($category) ?></option><?php endforeach; ?></select></div>
+  <div class="field"><label>Kategori</label><select name="category"><?php foreach (['Teknoloji','Yazılım','Moda','Edebiyat','Kitap','Anime','Manga','Matematik','Günlük yaşam','Siyaset','Okul','Arabalar','Ekonomi','Genel'] as $category): ?><option value="<?=e($category)?>" <?= ($_POST['category'] ?? 'Genel') === $category ? 'selected' : '' ?>><?= e($category) ?></option><?php endforeach; ?></select></div>
   <div class="field"><label>Kapak görseli (JPG/PNG/WEBP, en fazla 3 MB)</label><input type="file" name="cover_image" accept="image/jpeg,image/png,image/webp"></div>
   <div class="field"><label>Yazın</label><div class="rich-toolbar" role="toolbar" aria-label="Yazı biçimlendirme">
     <button type="button" class="format-button format-bold" data-wrap="[b]" data-close="[/b]" title="Kalın">B</button>

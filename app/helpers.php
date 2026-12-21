@@ -190,7 +190,7 @@ function smtp_send_site_mail(string $to, string $subject, string $body, string $
         $safeName = str_replace(["\r", "\n", '"'], '', $fromName);
         $senderDomain = substr(strrchr($from, '@') ?: '@localhost', 1);
         $messageId = '<' . bin2hex(random_bytes(16)) . '@' . $senderDomain . '>';
-        $headers = 'From: =?UTF-8?B?' . base64_encode($safeName) . '?= <' . $from . ">\r\nTo: <" . $to . ">\r\nReply-To: <" . $from . ">\r\nSubject: =?UTF-8?B?" . base64_encode($subject) . "?=\r\nDate: " . date(DATE_RFC2822) . "\r\nMessage-ID: " . $messageId . "\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: quoted-printable\r\nX-Mailer: Neka Blog/1.0.1\r\nAuto-Submitted: auto-generated";
+        $headers = 'From: =?UTF-8?B?' . base64_encode($safeName) . '?= <' . $from . ">\r\nTo: <" . $to . ">\r\nReply-To: <" . $from . ">\r\nSubject: =?UTF-8?B?" . base64_encode($subject) . "?=\r\nDate: " . date(DATE_RFC2822) . "\r\nMessage-ID: " . $messageId . "\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: quoted-printable\r\nX-Mailer: Neka Blog/1.1.0\r\nAuto-Submitted: auto-generated";
         $normalizedBody = str_replace(["\r\n", "\r"], "\n", $body);
         $encodedBody = quoted_printable_encode($normalizedBody);
         $encodedBody = str_replace(["\r\n", "\r"], "\n", $encodedBody);

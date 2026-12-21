@@ -9,8 +9,12 @@ session_set_cookie_params([
     'samesite' => 'Lax',
 ]);
 session_start();
-require_once __DIR__ . '/app/helpers.php';
+require_once __DIR__ . '/app/i18n.php';
 if (is_file(__DIR__ . '/app/config.php')) { header('Location: index.php'); exit; }
+if (!isset($_SESSION['site_language'])) { header('Location: language.php'); exit; }
+$siteLanguage = normalize_site_language($_SESSION['site_language']);
+start_translation_buffer();
+require_once __DIR__ . '/app/helpers.php';
 if (empty($_SESSION['install_csrf'])) $_SESSION['install_csrf'] = bin2hex(random_bytes(32));
 function install_db(array $v): PDO {
     $pdo = new PDO('mysql:host=' . $v['db_host'] . ';dbname=' . $v['db_name'] . ';charset=utf8mb4', $v['db_user'], $v['db_pass'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, PDO::ATTR_EMULATE_PREPARES => false]);
@@ -28,8 +32,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     ];
     if (($_POST['action'] ?? '') === 'test') {
         header('Content-Type: application/json; charset=utf-8');
-        try { install_db($v); echo json_encode(['ok' => true, 'message' => 'Veritabanı bağlantısı başarılı.']); }
-        catch (Throwable $e) { http_response_code(400); echo json_encode(['ok' => false, 'message' => 'Bağlantı kurulamadı. Bilgileri ve cPanel veritabanı izinlerini kontrol edin.']); }
+        try { install_db($v); echo json_encode(['ok' => true, 'message' => 'Veritabanı bağlantısı başarılı.'], JSON_UNESCAPED_UNICODE); }
+        catch (Throwable $e) { http_response_code(400); echo json_encode(['ok' => false, 'message' => 'Bağlantı kurulamadı. Bilgileri ve cPanel veritabanı izinlerini kontrol edin.'], JSON_UNESCAPED_UNICODE); }
         exit;
     }
     $site = trim((string)($_POST['site_name'] ?? ''));
@@ -55,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$errors) {
         try {
             $pdo = install_db($v);
-            $configValues=$v;$configValues['mail_key']=bin2hex(random_bytes(32));$configValues['password_key']=bin2hex(random_bytes(32));$config=$configValues;
+            $configValues=$v;$configValues['mail_key']=bin2hex(random_bytes(32));$configValues['password_key']=bin2hex(random_bytes(32));$configValues['site_language']=$siteLanguage;$config=$configValues;
             $sql = [
                  "CREATE TABLE IF NOT EXISTS users (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, username VARCHAR(30) NOT NULL UNIQUE, email VARCHAR(190) NOT NULL UNIQUE, password_hash VARCHAR(255) NOT NULL, role VARCHAR(20) NOT NULL DEFAULT 'member', bio TEXT NULL, avatar VARCHAR(255) NULL, profile_cover VARCHAR(255) NULL, profile_color VARCHAR(20) NOT NULL DEFAULT 'violet', profile_decoration VARCHAR(20) NOT NULL DEFAULT 'none', profile_tag VARCHAR(30) NOT NULL DEFAULT '', presence_mode VARCHAR(20) NOT NULL DEFAULT 'offline', last_seen DATETIME NULL, session_version INT UNSIGNED NOT NULL DEFAULT 0, vip_until DATETIME NULL, email_verified_at DATETIME NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX(role), INDEX(created_at), INDEX(vip_until), INDEX(presence_mode,last_seen)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
                 "CREATE TABLE IF NOT EXISTS posts (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, user_id BIGINT UNSIGNED NOT NULL, title VARCHAR(180) NOT NULL, category VARCHAR(60) NOT NULL DEFAULT 'Genel', body MEDIUMTEXT NOT NULL, cover_image VARCHAR(255) NULL, status VARCHAR(20) NOT NULL DEFAULT 'published', views INT UNSIGNED NOT NULL DEFAULT 0, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE, INDEX(status,created_at), INDEX(category)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
@@ -81,7 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true) && !is_dir($uploadDir)) throw new RuntimeException('Görsel klasörü oluşturulamadı.');
                 if (!move_uploaded_file($_FILES['site_image']['tmp_name'], __DIR__ . '/' . $imagePath)) throw new RuntimeException('Görsel yüklenemedi.');
             }
-            $settings = ['site_name'=>$site, 'site_description'=>$description, 'requested_hash'=>'SHA256', 'site_image'=>$imagePath, 'schema_version'=>'12'];
+            $settings = ['site_name'=>$site, 'site_description'=>$description, 'requested_hash'=>'SHA256', 'site_image'=>$imagePath, 'site_language'=>$siteLanguage, 'schema_version'=>'12'];
             $stmt = $pdo->prepare('INSERT INTO settings(setting_key,setting_value) VALUES(?,?)');
             foreach ($settings as $key=>$value) $stmt->execute([$key, $value]);
             $pdo->commit();
@@ -105,7 +109,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
-?><!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Neka Blog kurulumu</title><link rel="stylesheet" href="assets/css/style.css?v=1.0.1"><link rel="stylesheet" href="assets/css/custom.css?v=1.0.1"><link rel="stylesheet" href="assets/css/components.css?v=1.0.1"><link rel="stylesheet" href="assets/css/polish.css?v=1.0.1"></head><body><main class="container"><div class="form-card" style="max-width:720px"><div class="eyebrow">NEKA BLOG · KURULUM</div><h1>Siteni hazırlayalım</h1><p class="muted">MySQL bilgilerini cPanel’de oluşturduğun veritabanından al.</p>
+?><!doctype html><html lang="<?=e($siteLanguage)?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Neka Blog kurulumu</title><link rel="stylesheet" href="assets/css/style.css?v=1.1.0"><link rel="stylesheet" href="assets/css/custom.css?v=1.1.0"><link rel="stylesheet" href="assets/css/components.css?v=1.1.0"><link rel="stylesheet" href="assets/css/polish.css?v=1.1.0"></head><body><main class="container"><div class="form-card" style="max-width:720px"><div class="eyebrow">NEKA BLOG · KURULUM</div><h1>Siteni hazırlayalım</h1><p class="muted">MySQL bilgilerini cPanel’de oluşturduğun veritabanından al.</p>
 <?php foreach (($errors ?? []) as $error): ?><div class="notice error"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></div><?php endforeach; ?>
 <form method="post" id="install-form" enctype="multipart/form-data"><?= '<input type="hidden" name="csrf" value="'.htmlspecialchars($_SESSION['install_csrf'], ENT_QUOTES, 'UTF-8').'">' ?><input type="hidden" name="action" value="install">
 <h3>Site bilgileri</h3><div class="field"><label>Site adı</label><input name="site_name" required maxlength="100" value="<?= htmlspecialchars($_POST['site_name'] ?? 'Neka Blog', ENT_QUOTES, 'UTF-8') ?>"></div><div class="field"><label>Site açıklaması</label><textarea name="site_description" maxlength="500"><?= htmlspecialchars($_POST['site_description'] ?? 'Fikirlerin buluştuğu yer.', ENT_QUOTES, 'UTF-8') ?></textarea></div><div class="field"><label>Site logosu / görseli (isteğe bağlı, JPG/PNG/WEBP, en fazla 3 MB)</label><input type="file" name="site_image" accept="image/jpeg,image/png,image/webp"></div>

@@ -11,6 +11,7 @@ session_set_cookie_params([
 ]);
 session_start();
 date_default_timezone_set('UTC');
+require_once __DIR__ . '/i18n.php';
 
 $configFile = __DIR__ . '/config.php';
 if (!is_file($configFile)) {
@@ -18,6 +19,8 @@ if (!is_file($configFile)) {
     exit;
 }
 $config = require $configFile;
+$siteLanguage = normalize_site_language($config['site_language'] ?? ($_SESSION['site_language'] ?? 'tr'));
+start_translation_buffer();
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/migrate.php';
 
@@ -31,6 +34,7 @@ try {
     $pdo->exec("SET time_zone = '+00:00'");
     ensure_schema($pdo);
     refresh_monthly_snapshot($pdo);
+    $siteLanguage = normalize_site_language(setting($pdo, 'site_language', $siteLanguage));
 } catch (PDOException $e) {
     http_response_code(500);
     exit('Veritabanı bağlantısı kurulamadı. app/config.php ve cPanel veritabanı bilgilerini kontrol edin.');
