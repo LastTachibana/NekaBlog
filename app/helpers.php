@@ -139,6 +139,57 @@ function verify_user_password(string $password,string $storedHash): bool {
     return password_verify($password,$storedHash);
 }
 function password_hash_needs_upgrade(string $storedHash): bool { return strpos($storedHash,'N1$')!==0; }
+function password_policy_error(string $password,string $username='',string $email=''): ?string {
+    if(!preg_match('//u',$password))return 'Parola geçerli UTF-8 karakterler içermeli.';
+    if(strlen($password)>1024)return 'Parola en fazla 1024 bayt olabilir.';
+    if(mb_strlen($password,'UTF-8')<12)return 'Parola en az 12 karakter olmalı.';
+    if(!preg_match('/\p{Lu}/u',$password)||!preg_match('/\p{Ll}/u',$password)||!preg_match('/\p{N}/u',$password)||!preg_match('/[^\pL\pN]/u',$password))return 'Parola büyük harf, küçük harf, rakam ve özel karakter içermeli.';
+    $compact=mb_strtolower($password,'UTF-8');
+    $compact=preg_replace('/[^\pL\pN]/u','',$compact)??'';
+    $common=['123456','12345678','123456789','1234567890','0123456789','987654321','111111','11111111','000000','00000000','654321','123123','112233','121212','password','password1','password123','passw0rd','admin','admin123','administrator','root','root123','toor','qwerty','qwerty123','qwertyuiop','1q2w3e4r','qazwsx','letmein','welcome','welcome123','guest','guest123','user','user123','test','test123','abc123','abcdef','iloveyou','monkey','dragon','sunshine','football','baseball','princess','login','master','hello','freedom','whatever','trustno1','computer','starwars','hockey','shadow','superman','batman','summer','winter','michael','jessica','ashley','bailey','daniel','charlie','mustang','access','killer','secret','changeme'];
+    if(in_array($compact,$common,true)||preg_match('/(?:admin(?:istrator)?|root|password|passw0rd|qwerty|letmein)/u',$compact)||preg_match('/^(?:welcome|guest|user|test)\d{0,8}$/u',$compact)||preg_match('/^(.)\1{5,}$/us',$password))return 'Bu parola çok yaygın veya kolay tahmin edilebilir. Lütfen farklı bir parola seç.';
+    $identifiers=[$username,explode('@',$email,2)[0]??''];
+    foreach($identifiers as $identifier){$identifier=mb_strtolower(trim($identifier),'UTF-8');$identifier=preg_replace('/[^\pL\pN]/u','',$identifier)??'';if(mb_strlen($identifier,'UTF-8')>=4&&strpos($compact,$identifier)!==false)return 'Bu parola çok yaygın veya kolay tahmin edilebilir. Lütfen farklı bir parola seç.';}
+    return null;
+}
+function email_delivery_is_configured(PDO $pdo): bool {
+    $host=trim(setting($pdo,'smtp_host',''));
+    $from=trim(setting($pdo,'smtp_from',setting($pdo,'mail_from','')));
+    $username=trim(setting($pdo,'smtp_user',''));
+    $password=setting($pdo,'smtp_pass','');
+    return $host!==''&&filter_var($from,FILTER_VALIDATE_EMAIL)!==false&&$username!==''&&strpos($password,'v1:')===0;
+}
+function login_email_code_hash(int $userId,string $code): string { return hash_hmac('sha256','login-email-code-v1:'.$userId.':'.$code,password_pepper()); }
+function issue_login_email_code(PDO $pdo,array $user,string $ipSubject): string {
+    if(!email_delivery_is_configured($pdo))return 'unavailable';
+    $accountSubject='user:'.(int)$user['id'];
+    if(auth_rate_limited($pdo,'login_otp_send',$ipSubject,20,900)||auth_rate_limited($pdo,'login_otp_send',$accountSubject,3,900))return 'limited';
+    auth_record_attempt($pdo,'login_otp_send',$ipSubject,900);
+    auth_record_attempt($pdo,'login_otp_send',$accountSubject,900);
+    $code=str_pad((string)random_int(0,999999),6,'0',STR_PAD_LEFT);
+    $challenge=bin2hex(random_bytes(32));
+    $pdo->prepare('INSERT INTO login_email_codes(user_id,challenge_hash,code_hash,expires_at,attempts,consumed_at) VALUES(?,?,?,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 10 MINUTE),0,NULL) ON DUPLICATE KEY UPDATE challenge_hash=VALUES(challenge_hash),code_hash=VALUES(code_hash),expires_at=VALUES(expires_at),attempts=0,consumed_at=NULL,created_at=UTC_TIMESTAMP()')->execute([(int)$user['id'],hash('sha256',$challenge),login_email_code_hash((int)$user['id'],$code)]);
+    session_regenerate_id(true);
+    $_SESSION['login_otp_challenge']=$challenge;
+    $english=site_language()==='en';
+    $subject=$english?'Neka Blog sign-in verification code':'Neka Blog giriş doğrulama kodu';
+    $body=$english
+        ? "Hello {$user['username']},\n\nYour sign-in verification code is: {$code}\n\nThis code expires in 10 minutes. If you did not try to sign in, secure your account and do not share this code."
+        : "Merhaba {$user['username']},\n\nGiriş doğrulama kodun: {$code}\n\nBu kod 10 dakika içinde sona erer. Giriş yapmaya çalışmadıysan hesabını güvene al ve bu kodu kimseyle paylaşma.";
+    if(!send_site_mail((string)$user['email'],$subject,$body)){
+        $pdo->prepare('DELETE FROM login_email_codes WHERE user_id=? AND challenge_hash=?')->execute([(int)$user['id'],hash('sha256',$challenge)]);
+        unset($_SESSION['login_otp_challenge']);
+        return 'failed';
+    }
+    return 'sent';
+}
+function masked_email_address(string $email): string {
+    $parts=explode('@',$email,2);
+    if(count($parts)!==2)return '';
+    $local=$parts[0];
+    $visible=mb_substr($local,0,1,'UTF-8');
+    return $visible.str_repeat('*',max(3,min(8,mb_strlen($local,'UTF-8')-1))).'@'.$parts[1];
+}
 function smtp_read_response($socket, array $expected): string {
     $response = '';
     do {
@@ -190,7 +241,7 @@ function smtp_send_site_mail(string $to, string $subject, string $body, string $
         $safeName = str_replace(["\r", "\n", '"'], '', $fromName);
         $senderDomain = substr(strrchr($from, '@') ?: '@localhost', 1);
         $messageId = '<' . bin2hex(random_bytes(16)) . '@' . $senderDomain . '>';
-        $headers = 'From: =?UTF-8?B?' . base64_encode($safeName) . '?= <' . $from . ">\r\nTo: <" . $to . ">\r\nReply-To: <" . $from . ">\r\nSubject: =?UTF-8?B?" . base64_encode($subject) . "?=\r\nDate: " . date(DATE_RFC2822) . "\r\nMessage-ID: " . $messageId . "\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: quoted-printable\r\nX-Mailer: Neka Blog/1.1.1\r\nAuto-Submitted: auto-generated";
+        $headers = 'From: =?UTF-8?B?' . base64_encode($safeName) . '?= <' . $from . ">\r\nTo: <" . $to . ">\r\nReply-To: <" . $from . ">\r\nSubject: =?UTF-8?B?" . base64_encode($subject) . "?=\r\nDate: " . date(DATE_RFC2822) . "\r\nMessage-ID: " . $messageId . "\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: quoted-printable\r\nX-Mailer: Neka Blog/1.1.2\r\nAuto-Submitted: auto-generated";
         $normalizedBody = str_replace(["\r\n", "\r"], "\n", $body);
         $encodedBody = quoted_printable_encode($normalizedBody);
         $encodedBody = str_replace(["\r\n", "\r"], "\n", $encodedBody);

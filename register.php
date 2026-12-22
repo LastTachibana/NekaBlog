@@ -12,7 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     else{auth_record_attempt($pdo,'register',$ipSubject,3600);
     if (!preg_match('/^[\pL\pN_.-]{3,30}$/u', $username)) $error = 'Kullanıcı adı 3–30 karakter olmalı.';
     elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) $error = 'Geçerli bir e-posta adresi girin.';
-    elseif (strlen($password) < 10 || strlen($password)>1024) $error = 'Parola 10–1024 bayt aralığında olmalı.';
+    elseif (($passwordError=password_policy_error($password,$username,$email)) !== null) $error = $passwordError;
     else {
         try {
             $insert = $pdo->prepare('INSERT INTO users(username,email,password_hash) VALUES(?,?,?)');
@@ -28,5 +28,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 $pageTitle='Kayıt ol';require __DIR__.'/app/header.php';
 ?>
-<section class="form-card"><div class="eyebrow">NEKA TOPLULUĞU</div><h1>Aramıza katıl</h1><p class="muted">Hesabını oluştur; fikirlerini, hikâyelerini paylaş.</p><?php if($error):?><div class="notice error"><?=e($error)?></div><?php endif;?><?php if($success):?><div class="notice"><?=e($success)?></div><?php else:?><form method="post"><?=csrf_field()?><div class="field"><label>Kullanıcı adı</label><input name="username" required minlength="3" maxlength="30" value="<?=e($_POST['username']??'')?>"></div><div class="field"><label>E-posta</label><input name="email" type="email" required value="<?=e($_POST['email']??'')?>"></div><div class="field"><label>Parola</label><input name="password" type="password" required minlength="10" maxlength="1024" autocomplete="new-password"></div><button class="button">Hesap oluştur <span>↗</span></button></form><?php endif;?><p class="muted">Hesabın var mı? <a href="login.php">Giriş yap</a></p></section>
+<section class="form-card"><div class="eyebrow">NEKA TOPLULUĞU</div><h1>Aramıza katıl</h1><p class="muted">Hesabını oluştur; fikirlerini, hikâyelerini paylaş.</p><?php if($error):?><div class="notice error"><?=e($error)?></div><?php endif;?><?php if($success):?><div class="notice"><?=e($success)?></div><?php else:?><form method="post"><?=csrf_field()?><div class="field"><label>Kullanıcı adı</label><input name="username" required minlength="3" maxlength="30" value="<?=e($_POST['username']??'')?>"></div><div class="field"><label>E-posta</label><input name="email" type="email" required value="<?=e($_POST['email']??'')?>"></div><div class="field"><label>Parola</label><input name="password" type="password" required minlength="12" maxlength="1024" autocomplete="new-password"><small class="field-help">En az 12 karakter; büyük/küçük harf, rakam ve özel karakter içermeli.</small></div><button class="button">Hesap oluştur <span>↗</span></button></form><?php endif;?><p class="muted">Hesabın var mı? <a href="login.php">Giriş yap</a></p></section>
 <?php require __DIR__.'/app/footer.php'; ?>
