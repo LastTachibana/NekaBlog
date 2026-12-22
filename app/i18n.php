@@ -276,6 +276,23 @@ function english_translations(): array {
         'Sohbet' => 'Conversation', 'Kimden' => 'From', 'Bildirilen' => 'Reported', 'Yönetici hesabı' => 'Administrator account',
         'Ay' => 'Month', 'puan' => 'points',
         "Boş bırakılan hesaplar footer'da gösterilmez." => 'Accounts left blank will not appear in the footer.',
+        'Yazı ve kategori yönetimi' => 'Post and category management', 'İçerik ve kategori yönetimi' => 'Content and category management',
+        'KATEGORİLER' => 'CATEGORIES', 'Kategori yönetimi' => 'Category management',
+        'Kategorileri ekleyebilir, adlarını değiştirebilir veya silebilirsin. Silinen kategorideki yazılar başka bir kategoriye taşınır.' => 'You can add categories, rename them, or delete them. Posts in a deleted category are moved to another category.',
+        'Yeni kategori' => 'New category', 'Kategori adı' => 'Category name', 'Kategori ekle' => 'Add category',
+        'Adı kaydet' => 'Save name', 'Kategoriyi sil' => 'Delete category', 'Henüz kategori yok.' => 'No categories yet.',
+        'Kategori adı 1–60 karakter olmalı.' => 'Category name must be 1–60 characters.', 'Kategori seçimi geçersiz.' => 'Invalid category selection.',
+        'Kategori bulunamadı.' => 'Category not found.', 'Bu kategori adı zaten kullanılıyor.' => 'That category name is already in use.',
+        'Kategori eklendi.' => 'Category added.', 'Kategori güncellendi.' => 'Category updated.',
+        'Kategori silindi. Bu kategorideki yazılar başka kategoriye taşındı.' => 'Category deleted. Its posts were moved to another category.',
+        'En az bir kategori kalmalı.' => 'At least one category must remain.', 'Kategori kaydedilemedi.' => 'Could not save the category.',
+        'Kategori silinemedi.' => 'Could not delete the category.', 'Bu kategori silinsin mi? Bu kategorideki yazılar başka kategoriye taşınacak.' => 'Delete this category? Its posts will be moved to another category.',
+        'Paylaşılan tüm yazılar' => 'All shared posts', 'Buradan her yazıyı düzenleyebilir veya yayından kaldırabilirsin.' => 'Edit any post or unpublish it here.',
+        'İşlemler' => 'Actions', 'Düzenle' => 'Edit', 'Yazıyı düzenle' => 'Edit post', 'Yazıyı görüntüle' => 'View post',
+        'Yazı güncellendi.' => 'Post updated.', 'Yazı içeriği' => 'Post content', 'Kapak görseli (isteğe bağlı)' => 'Cover image (optional)',
+        'Mevcut kapak görseli' => 'Current cover image', 'Kapak görselini kaldır' => 'Remove cover image',
+        'Biçimlendirme etiketleri korunur; örnek: [b]kalın metin[/b].' => 'Formatting tags are preserved; for example: [b]bold text[/b].',
+        'Geri dön' => 'Go back', 'Yazıyı görüntüle' => 'View post', 'Yazar: ' => 'Author: ',
     ];
     return $translations;
 }

@@ -3,12 +3,15 @@ require __DIR__ . '/app/bootstrap.php';
 require_login();
 check_csrf();
 $error = '';
+$categories = $pdo->query('SELECT name FROM categories ORDER BY name')->fetchAll(PDO::FETCH_COLUMN);
+if (!$categories) $categories = ['Genel'];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title = trim((string) ($_POST['title'] ?? ''));
-    $category = trim((string) ($_POST['category'] ?? 'Genel'));
+    $category = trim((string) ($_POST['category'] ?? $categories[0]));
     $body = trim((string) ($_POST['body'] ?? ''));
     if (mb_strlen($title) < 4 || mb_strlen($title) > 180) $error = 'Başlık 4–180 karakter olmalı.';
     elseif (mb_strlen($body) < 20) $error = 'Yazı en az 20 karakter olmalı.';
+    elseif (!in_array($category, $categories, true)) $error = 'Kategori seçimi geçersiz.';
     else {
         try {
             $image = save_uploaded_image('cover_image');
@@ -28,7 +31,7 @@ require __DIR__ . '/app/header.php';
 <?php if ($error): ?><div class="notice error"><?= e($error) ?></div><?php endif; ?>
 <form method="post" enctype="multipart/form-data"><?= csrf_field() ?>
   <div class="field"><label>Başlık</label><input name="title" maxlength="180" required value="<?= e($_POST['title'] ?? '') ?>"></div>
-  <div class="field"><label>Kategori</label><select name="category"><?php foreach (['Teknoloji','Yazılım','Moda','Edebiyat','Kitap','Anime','Manga','Matematik','Günlük yaşam','Siyaset','Okul','Arabalar','Ekonomi','Genel'] as $category): ?><option value="<?=e($category)?>" <?= ($_POST['category'] ?? 'Genel') === $category ? 'selected' : '' ?>><?= e($category) ?></option><?php endforeach; ?></select></div>
+  <div class="field"><label>Kategori</label><select name="category"><?php foreach ($categories as $categoryOption): ?><option value="<?=e($categoryOption)?>" <?= ($_POST['category'] ?? $categories[0]) === $categoryOption ? 'selected' : '' ?>><?= e($categoryOption) ?></option><?php endforeach; ?></select></div>
   <div class="field"><label>Kapak görseli (JPG/PNG/WEBP, en fazla 3 MB)</label><input type="file" name="cover_image" accept="image/jpeg,image/png,image/webp"></div>
   <div class="field"><label>Yazın</label><div class="rich-toolbar" role="toolbar" aria-label="Yazı biçimlendirme">
     <button type="button" class="format-button format-bold" data-wrap="[b]" data-close="[/b]" title="Kalın">B</button>

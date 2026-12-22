@@ -33,7 +33,7 @@ $siteLanguage = normalize_site_language($_SESSION['site_language'] ?? 'tr');
 ?><!doctype html>
 <html lang="<?=e($siteLanguage)?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Choose your language / Dilini seç</title>
-<link rel="stylesheet" href="assets/css/style.css?v=1.1.0"><link rel="stylesheet" href="assets/css/custom.css?v=1.1.0"><link rel="stylesheet" href="assets/css/components.css?v=1.1.0">
+<link rel="stylesheet" href="assets/css/style.css?v=1.1.1"><link rel="stylesheet" href="assets/css/custom.css?v=1.1.1"><link rel="stylesheet" href="assets/css/components.css?v=1.1.1">
 <style>.language-choice{max-width:560px;margin:10vh auto;text-align:center}.language-options{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:28px 0}.language-option{display:flex;align-items:center;justify-content:center;gap:12px;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--surface);cursor:pointer;font-size:1.1rem;font-weight:700}.language-option:has(input:checked){border-color:var(--primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 20%,transparent)}.language-option input{accent-color:var(--primary)}@media(max-width:500px){.language-options{grid-template-columns:1fr}}</style></head>
 <body><main class="container"><section class="form-card language-choice"><div class="eyebrow">NEKA BLOG · SETUP / KURULUM</div><h1>Choose your language / Dilini seç</h1><p class="muted">Select the language for this site. / Bu site için kullanacağınız dili seçin.</p>
 <form method="post"><input type="hidden" name="csrf" value="<?=e($_SESSION['language_csrf'])?>"><div class="language-options">

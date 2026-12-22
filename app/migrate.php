@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 function ensure_schema(PDO $pdo): void {
     $version=$pdo->query("SELECT setting_value FROM settings WHERE setting_key='schema_version'")->fetchColumn();
-    if((int)$version>=12)return;
+    if((int)$version>=13)return;
     $columns=[
         'users'=>[
             'profile_cover'=>'VARCHAR(255) NULL','profile_color'=>"VARCHAR(20) NOT NULL DEFAULT 'violet'",'profile_decoration'=>"VARCHAR(20) NOT NULL DEFAULT 'none'",'profile_tag'=>"VARCHAR(30) NOT NULL DEFAULT ''",'vip_until'=>'DATETIME NULL','email_verified_at'=>'DATETIME NULL','presence_mode'=>"VARCHAR(20) NOT NULL DEFAULT 'offline'",'last_seen'=>'DATETIME NULL','session_version'=>'INT UNSIGNED NOT NULL DEFAULT 0',
@@ -23,6 +23,9 @@ function ensure_schema(PDO $pdo): void {
     $pdo->exec("CREATE TABLE IF NOT EXISTS auth_rate_limits (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, action VARCHAR(24) NOT NULL, subject_hash CHAR(64) NOT NULL, attempts SMALLINT UNSIGNED NOT NULL DEFAULT 0, window_started_at DATETIME NOT NULL, updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, UNIQUE KEY(action,subject_hash), INDEX(updated_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     $pdo->exec("CREATE TABLE IF NOT EXISTS profile_updates (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, user_id BIGINT UNSIGNED NOT NULL, body VARCHAR(500) NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE, INDEX(user_id,created_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     $pdo->exec("CREATE TABLE IF NOT EXISTS moderator_applications (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, user_id BIGINT UNSIGNED NOT NULL UNIQUE, message VARCHAR(1000) NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'pending', created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP NULL DEFAULT NULL, FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE, INDEX(status,created_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS categories (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, name VARCHAR(60) NOT NULL UNIQUE, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $categoryInsert=$pdo->prepare('INSERT IGNORE INTO categories(name) VALUES(?)');
+    foreach(['Teknoloji','Yazılım','Moda','Edebiyat','Kitap','Anime','Manga','Matematik','Günlük yaşam','Siyaset','Okul','Arabalar','Ekonomi','Genel'] as $category)$categoryInsert->execute([$category]);
     $pdo->exec('UPDATE users SET email_verified_at=created_at WHERE email_verified_at IS NULL');
-    $pdo->exec("INSERT INTO settings(setting_key,setting_value) VALUES('schema_version','12') ON DUPLICATE KEY UPDATE setting_value='12'");
+    $pdo->exec("INSERT INTO settings(setting_key,setting_value) VALUES('schema_version','13') ON DUPLICATE KEY UPDATE setting_value='13'");
 }

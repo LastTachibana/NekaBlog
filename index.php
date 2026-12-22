@@ -8,6 +8,7 @@ $yearUsers = $pdo->query("SELECT u.id,u.username,COUNT(DISTINCT p.id)+COUNT(DIST
 $allTime = $pdo->query("SELECT u.id,u.username,COUNT(DISTINCT p.id)+COUNT(DISTINCT c.id) AS score FROM users u LEFT JOIN posts p ON p.user_id=u.id LEFT JOIN comments c ON c.user_id=u.id GROUP BY u.id ORDER BY score DESC,u.username LIMIT 5")->fetchAll();
 $memberTotal=(int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();
 $recentMembers=$pdo->query('SELECT id,username,avatar,created_at FROM users ORDER BY created_at DESC,id DESC LIMIT 5')->fetchAll();
+$topicNames=$pdo->query('SELECT name FROM categories ORDER BY name')->fetchAll(PDO::FETCH_COLUMN);
 $topicColors = ['Teknoloji'=>['#4669d8','#48a6cb'],'Yazılım'=>['#315e8f','#38a68a'],'Moda'=>['#d14d8b','#ef9e70'],'Edebiyat'=>['#7854a5','#cf8297'],'Kitap'=>['#7854a5','#dda36e'],'Anime'=>['#d65091','#9c72db'],'Manga'=>['#ba4b60','#ed9a6d'],'Matematik'=>['#3279a8','#5ab7c7'],'Günlük yaşam'=>['#e07d49','#e8bd58'],'Siyaset'=>['#7b4651','#c47e51'],'Okul'=>['#327e72','#78b780'],'Arabalar'=>['#3d5969','#a34c54'],'Ekonomi'=>['#287b63','#77b874'],'Genel'=>['#6b5ce7','#927af5']];
 $topic = $posts[0]['category'] ?? 'Genel';
 $heroColors = $topicColors[$topic] ?? $topicColors['Genel'];
@@ -20,7 +21,7 @@ require __DIR__ . '/app/header.php';
   <?php if ($currentUser): ?><a class="button hero-button" href="create.php">Hikâyeni anlat <span>↗</span></a><?php else: ?><a class="button hero-button" href="register.php">Topluluğa katıl <span>↗</span></a><?php endif; ?></div>
   <div class="hero-side-note"><span class="note-symbol">✳</span><span>Bugünün<br>konusu</span><strong><?= e($topic) ?></strong><small>Topluluğun seçimi</small></div>
 </section>
-<div class="topic-ribbon"><span>KEŞFET</span><?php foreach (['Teknoloji','Edebiyat','Kitap','Anime','Manga','Günlük yaşam','Yazılım','Moda','Matematik','Ekonomi'] as $topicName): ?><a href="index.php?topic=<?= rawurlencode($topicName) ?>"><?= e($topicName) ?> <b>↗</b></a><?php endforeach; ?></div>
+<div class="topic-ribbon"><span>KEŞFET</span><?php foreach ($topicNames as $topicName): ?><a href="index.php?topic=<?= rawurlencode($topicName) ?>"><?= e($topicName) ?> <b>↗</b></a><?php endforeach; ?></div>
 <?php
 $filter = trim((string) ($_GET['topic'] ?? ''));
 if ($filter !== '') $posts = array_values(array_filter($posts, static fn($post) => $post['category'] === $filter));
